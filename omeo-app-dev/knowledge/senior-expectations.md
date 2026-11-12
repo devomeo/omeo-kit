@@ -1,7 +1,7 @@
 # Attentes du développeur senior — y compris là où elles contredisent la doc
 
 > Statut : partiel
-> Dernière mise à jour : 2026-10-28
+> Dernière mise à jour : 2026-11-12
 
 Lire `README.md` avant d'ajouter une entrée : clause d'évolution et clause de preuve.
 
@@ -314,3 +314,23 @@ Commentaire du senior : « Pourquoi ne pas améliorer render_description directe
 cette fonction (au besoin via le contexte qu'elle reçoit déjà) au lieu d'assembler autour de son
 retour dans le schéma ou la vue. Même esprit que « Étendre la route existante ». Vérifier avant
 que la fonction n'a pas d'autres appelants qui ne doivent pas recevoir l'ajout (`grep`).
+
+---
+
+## Une liste qui génère des champs d'un côté les génère partout : jamais de seconde copie à la main
+
+**Preuve** : MR #1516 (Bilan v6, note de la maison), commentaire sur `bilan/steps/schemas/version_6.py`.
+Le formulaire construisait ses 44 champs en bouclant sur `HOUSE_DEFECTS`, mais le schéma les
+réécrivait un par un et `get_defects` les relisait par `getattr` sans repli. Commentaire du senior :
+« Une entrée ajoutée à la liste sans ses deux champs casse la page de détail, pas le form. » Le
+motif venait de la Bilan V4 (`schemas/version_4.py`), recopié sans voir le doublon. Corrigé en
+générant le schéma par `pydantic.create_model` depuis la liste (notes et constats), sur le modèle
+déjà présent dans `case/steps/schemas/patches.py`.
+
+**À faire** : quand une constante (liste, catalogue) produit des champs dans un fichier — boucle
+dans un formulaire, `__init__` dynamique —, tout autre endroit qui déclare ou relit ces mêmes
+champs (schéma, gabarit, service) doit lui aussi partir de la constante. Avant de recopier un
+motif existant, vérifier qu'il n'en contient pas déjà deux copies. Ajouter un test qui compare
+les champs du formulaire et ceux du schéma. Frontière avec « Pas de nouvelle abstraction » :
+générer depuis une constante existante avec un outil déjà utilisé dans le dépôt n'introduit pas
+de couche nouvelle.
