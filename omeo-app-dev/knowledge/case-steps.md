@@ -220,3 +220,16 @@ ou valeur fausse). Corrigé avec le filtre existant `to_json` de `core_tags`
 (ou par un dictionnaire rendu en `|safe`, comme les `coefs`). Un entier n'est pas concerné, mais
 autant utiliser le même filtre partout.
 
+
+## Le CSS compilé est du Tailwind v3 : pas de `@container`
+
+**Piège** : le `node_modules` contient tailwindcss 4.x, mais la chaîne de build
+(`npm run build:tailwind` dans `src/apps/theme/static_src/`) produit du Tailwind v3
+(`--tw-bg-opacity`, `@tailwind base`). La variante `@container` de v4 n'est donc jamais générée.
+Une unité `cqw` sans conteneur déclaré se rabat sur la largeur de la fenêtre, pas sur celle du bloc.
+
+**Preuve** : image annotée de l'étape Budget énergie V10 (#1522), 2026-11-18. Après rebuild,
+`text-[3.4cqw]` était bien dans `styles.css` mais aucune règle `container-type` ne l'était.
+
+**À faire** : déclarer le conteneur avec la propriété arbitraire `[container-type:inline-size]`,
+rebuild, puis grepper la règle dans `src/static/css/styles.css` avant de vérifier dans le navigateur.
