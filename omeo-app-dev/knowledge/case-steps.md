@@ -1,7 +1,7 @@
 # Pièges — case/steps, déballes versionnées
 
 > Statut : fourni
-> Dernière mise à jour : 2026-10-08
+> Dernière mise à jour : 2026-11-18
 
 Lire `README.md` avant d'ajouter une entrée : clause d'évolution et clause de preuve.
 
@@ -202,3 +202,21 @@ ligne mais renvoie la variable lue avant création.
 
 **À faire** : dans un test qui rend une étape Solutions, créer `Settings.objects.create()` avant
 la requête. Ne pas corriger la fonction dans une MR feature sans le signaler.
+
+---
+
+## Un décimal rendu tel quel dans un script Alpine s'écrit « 0,06 » et casse le JavaScript
+
+**Où** : tout gabarit d'étape qui injecte une valeur de contexte décimale dans `Alpine.data(...)`,
+par exemple `fuelYearlyIncrease: {{ fuel_yearly_increase }},`.
+
+**Preuve** : étape Comparaison V10 (#1522), 2026-11-18. Le rendu de test donnait
+`fuelYearlyIncrease: 0,06,` et `electricSavingRate: 0,71,` : la localisation française de Django
+remplace le point par une virgule, ce qui devient deux propriétés en JavaScript (erreur de syntaxe
+ou valeur fausse). Corrigé avec le filtre existant `to_json` de `core_tags`
+(`{{ fuel_yearly_increase|to_json }}`), vérifié dans le navigateur (250 € → 72 €/mois).
+
+**À faire** : ne jamais écrire `{{ valeur_decimale }}` dans du JavaScript. Passer par `|to_json`
+(ou par un dictionnaire rendu en `|safe`, comme les `coefs`). Un entier n'est pas concerné, mais
+autant utiliser le même filtre partout.
+
