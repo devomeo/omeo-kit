@@ -233,3 +233,15 @@ Une unité `cqw` sans conteneur déclaré se rabat sur la largeur de la fenêtre
 
 **À faire** : déclarer le conteneur avec la propriété arbitraire `[container-type:inline-size]`,
 rebuild, puis grepper la règle dans `src/static/css/styles.css` avant de vérifier dans le navigateur.
+
+## Régénérer le CSS en local peut retirer des préfixes navigateur sans rien ajouter
+
+**Piège** : `npm run build:tailwind` sur le poste local ne produit pas toujours le même `styles.css`
+que celui du dépôt, même sans nouvelle classe : la version locale d'autoprefixer a retiré
+`-webkit-backdrop-filter` (`.backdrop-blur-md`, `.transition`), utile à Safari.
+
+**Preuve** : étape C.E.E V10 (#1544), 2026-11-30. Après rebuild, le diff ne portait que sur ces
+deux préfixes ; toutes les classes du nouveau gabarit existaient déjà.
+
+**À faire** : avant de commiter `styles.css`, comparer les règles (`tr '}' '\n'` puis `diff`).
+Si le seul écart est un préfixe retiré, restaurer le fichier (`git checkout -- src/static/css/styles.css`).
